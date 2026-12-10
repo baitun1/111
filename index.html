@@ -3,482 +3,277 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Roblox 脚本分享站</title>
+<title>RBLX 脚本社区</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root{
-    --bg:#0d0d12; --card:#16161f; --card-hover:#1d1d28;
-    --border:#2a2a3a; --text:#e8e6f0; --muted:#8a8a9e;
-    --purple:#aa78ff; --purple-soft:#d2b4ff; --green:#5fd38d;
-  }
+  :root{ --bg:#0d0d12; --card:#16161f; --card-hover:#1d1d28; --border:#2a2a3a; --text:#e8e6f0; --muted:#8a8a9e; --purple:#aa78ff; --purple-soft:#d2b4ff; --green:#5fd38d; }
   *{margin:0;padding:0;box-sizing:border-box;}
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    min-height:100vh; padding:24px 16px 60px;
-  }
-  header{max-width:1100px;margin:0 auto 28px;text-align:center;}
-  header h1{
-    font-size:clamp(22px,5vw,34px); font-weight:700; letter-spacing:1px;
-    background:linear-gradient(90deg,#aa78ff,#d2b4ff,#aa78ff);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    margin-bottom:8px;
-  }
-  header p{color:var(--muted);font-size:14px;line-height:1.6;}
-  .toolbar{
-    max-width:1100px;margin:0 auto 20px;display:flex;gap:10px;flex-wrap:wrap;
-    align-items:center;justify-content:center;
-  }
-  .search{
-    flex:1;min-width:200px;max-width:420px;
-    background:var(--card); border:1px solid var(--border); border-radius:10px;
-    padding:10px 14px; color:var(--text); font-size:14px; outline:none;
-  }
-  .search:focus{border-color:var(--purple);}
-  .cats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-  .cat{
-    background:var(--card); border:1px solid var(--border); border-radius:20px;
-    padding:7px 16px; font-size:13px; color:var(--muted); cursor:pointer;
-    transition:.2s; user-select:none;
-  }
-  .cat:hover{color:var(--text);border-color:var(--purple);}
-  .cat.active{background:var(--purple);border-color:var(--purple);color:#0d0d12;font-weight:600;}
-  .grid{
-    max-width:1100px;margin:0 auto;
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;
-  }
-  .card{
-    background:var(--card); border:1px solid var(--border); border-radius:14px;
-    padding:18px; display:flex; flex-direction:column; gap:12px;
-    transition:.2s;
-  }
-  .card:hover{background:var(--card-hover);border-color:#3a3a52;transform:translateY(-2px);}
-  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
-  .card-title{font-size:16px;font-weight:600;line-height:1.4;}
-  .tag{
-    font-size:11px;padding:3px 9px;border-radius:20px;white-space:nowrap;
-    background:rgba(170,120,255,.15);color:var(--purple-soft);border:1px solid rgba(170,120,255,.3);
-  }
-  .card-desc{font-size:13px;color:var(--muted);line-height:1.6;flex:1;}
-  .card-foot{display:flex;gap:8px;}
-  .btn{
-    flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);
-    background:transparent;color:var(--text);font-size:13px;cursor:pointer;
-    transition:.2s;font-family:inherit;
-  }
-  .btn:hover{background:#22222e;border-color:var(--purple);}
-  .btn.primary{background:var(--purple);border-color:var(--purple);color:#0d0d12;font-weight:600;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,"PingFang SC",sans-serif; min-height:100vh; padding:16px 16px 60px;}
+  
+  /* 导航栏 */
+  .nav{display:flex; justify-content:space-between; align-items:center; max-width:1100px; margin:0 auto 20px; background:var(--card); padding:12px 16px; border-radius:12px; border:1px solid var(--border);}
+  .nav h1{font-size:20px; color:var(--purple); font-weight:bold;}
+  .nav-btn{background:var(--purple); color:#000; border:none; padding:8px 16px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px; transition:.2s;}
+  .nav-btn:hover{background:var(--purple-soft);}
+  .nav-btn.outline{background:transparent; border:1px solid var(--purple); color:var(--purple);}
+
+  /* 主区域 */
+  .action-bar{max-width:1100px; margin:0 auto 20px; display:flex; justify-content:space-between; align-items:center;}
+  .grid{max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:12px;}
+  .card-title{font-size:16px; font-weight:600; color:var(--purple-soft); word-break:break-all;}
+  .card-desc{font-size:13px; color:var(--muted); flex:1; word-break:break-all;}
+  .card-foot{display:flex; gap:8px;}
+  .btn{flex:1; padding:10px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text); cursor:pointer; font-size:14px; transition:.2s;}
+  .btn.primary{background:var(--purple); color:#000; border:none; font-weight:bold;}
   .btn.primary:hover{background:var(--purple-soft);}
-  .btn.copied{background:var(--green);border-color:var(--green);color:#0d0d12;}
-  .empty{
-    text-align:center;color:var(--muted);padding:60px 20px;font-size:14px;
-    grid-column:1/-1;
-  }
-  .toast{
-    position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);
-    background:#22222e;border:1px solid var(--purple);color:var(--text);
-    padding:11px 22px;border-radius:10px;font-size:14px;opacity:0;
-    transition:.3s;pointer-events:none;z-index:99;
-  }
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
-  footer{
-    max-width:1100px;margin:40px auto 0;text-align:center;
-    color:var(--muted);font-size:12px;line-height:1.8;
-  }
-  .qq-group {
-    margin-top: 15px;
-    font-size: 16px;
-    font-weight: bold;
-    background: rgba(170,120,255,.1);
-    display: inline-block;
-    padding: 8px 20px;
-    border-radius: 20px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-    transition: .2s;
-  }
-  .qq-group:hover {
-    background: rgba(170,120,255,.2);
-    border-color: var(--purple);
-  }
-  .qq-group a {
-    color: var(--purple-soft);
-    text-decoration: none;
-  }
+  .btn.danger{border-color:#ff5f5f; color:#ff5f5f;}
+  .btn.danger:hover{background:rgba(255,95,95,0.1);}
+  
+  /* 弹窗 */
+  .modal{display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:100; padding:20px;}
+  .modal-content{background:var(--card); padding:24px; border-radius:12px; width:100%; max-width:420px; border:1px solid var(--border);}
+  .modal-content input, .modal-content textarea{width:100%; padding:12px; margin-bottom:12px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:8px; outline:none; font-size:14px;}
+  .modal-content textarea{resize:vertical; min-height:100px;}
+  .modal-content h2{margin-bottom:15px; color:var(--purple); text-align:center; font-size:18px;}
+  .close-modal{float:right; cursor:pointer; color:var(--muted); font-size:18px;}
+  
+  .footer{max-width:1100px; margin:40px auto 0; text-align:center; color:var(--muted); font-size:12px;}
+  .qq-group{margin-top:15px; font-size:16px; font-weight:bold; background:rgba(170,120,255,.1); display:inline-block; padding:8px 20px; border-radius:20px; border:1px solid var(--border); cursor:pointer;}
+  .qq-group a{color:var(--purple-soft); text-decoration:none;}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Roblox 脚本分享站</h1>
-  <p>防封强化版 · 适配忍者/吊塔/阿尔宙斯</p>
-</header>
-
-<div class="toolbar">
-  <input class="search" id="search" placeholder="搜索脚本名称或关键词…">
-  <div class="cats" id="cats"></div>
+<!-- 导航栏 -->
+<div class="nav">
+  <h1>RBLX 脚本库</h1>
+  <div id="nav-user">
+    <button class="nav-btn" onclick="openModal('loginModal')">登录/注册</button>
+  </div>
 </div>
 
-<div class="grid" id="grid"></div>
+<div class="action-bar">
+  <div style="font-size:14px; color:var(--muted);">最新社区分享</div>
+  <button class="nav-btn outline" onclick="checkLoginBeforeUpload()">+ 发布脚本</button>
+</div>
 
-<div class="toast" id="toast"></div>
+<!-- 脚本列表 -->
+<div class="grid" id="scriptsList">
+  <div style="color:var(--muted); text-align:center; grid-column:1/-1; padding:40px;">正在加载数据...</div>
+</div>
 
-<footer>
-  <p>脚本仅供学习交流，使用前请确认游戏规则与账号安全。</p>
-  <!-- 一键跳转 QQ 群 -->
+<!-- 登录/注册 弹窗 -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal('loginModal')">✖</span>
+    <h2>登录 / 注册</h2>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:15px; text-align:center;">首次输入邮箱密码将自动注册</p>
+    <input type="email" id="authEmail" placeholder="输入邮箱">
+    <input type="password" id="authPassword" placeholder="输入密码 (至少6位)">
+    <button class="btn primary" onclick="handleAuth()" style="width:100%; margin-top:5px;">确认登录</button>
+  </div>
+</div>
+
+<!-- 发布脚本 弹窗 -->
+<div class="modal" id="uploadModal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal('uploadModal')">✖</span>
+    <h2>发布我的脚本</h2>
+    <input type="text" id="scriptTitle" placeholder="脚本名称 (必填)">
+    <input type="text" id="scriptDesc" placeholder="脚本描述 (选填)">
+    <input type="text" id="scriptPass" placeholder="设置卡密 (留空则所有人可拿)">
+    <textarea id="scriptCode" placeholder="在此粘贴 Lua 脚本代码 (必填)"></textarea>
+    <button class="btn primary" onclick="uploadScript()" style="width:100%;">确认上传</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>本站为社区分享平台，脚本仅限学习交流。</p>
   <div class="qq-group">
-    <a href="mqqapi://card/show_pslcard?src_type=internal&version=1&uin=1131692367&card_type=group&source=qrcode" id="qq-link">点击加入官方Q群：1131692367</a>
+    <a href="mqqapi://card/show_pslcard?src_type=internal&version=1&uin=1131692367&card_type=group&source=qrcode">点击加入官方Q群：1131692367</a>
   </div>
 </footer>
 
 <script>
-const SCRIPTS = [
-  {
-    name: "通用 ESP 透视",
-    cat: "透视",
-    desc: "方框、血条、名字、距离，支持队伍检测，纯本地渲染不上传服务器，极低封号率。",
-    code: `-- 通用 ESP 透视 (纯本地)
-local Players=game:GetService("Players")
-local Run=game:GetService("RunService")
-local Cam=workspace.CurrentCamera
-local LP=Players.LocalPlayer
-local gui=Instance.new("ScreenGui")
-gui.ResetOnSpawn=false
-gui.Parent=LP:WaitForChild("PlayerGui")
-local cache={}
-local body={"Head","UpperTorso","LowerTorso","LeftUpperArm","LeftLowerArm","LeftHand","RightUpperArm","RightLowerArm","RightHand","LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"}
-local function box(c)
-  local a,b=math.huge,math.huge
-  local c2,d= -math.huge,-math.huge
-  local any=false
-  for _,n in ipairs(body) do
-    local p=c:FindFirstChild(n)
-    if p and p:IsA("BasePart") then
-      for _,o in ipairs({Vector3.new(p.Size.X/2,p.Size.Y/2,p.Size.Z/2),Vector3.new(-p.Size.X/2,p.Size.Y/2,p.Size.Z/2),Vector3.new(p.Size.X/2,-p.Size.Y/2,p.Size.Z/2),Vector3.new(-p.Size.X/2,-p.Size.Y/2,p.Size.Z/2),Vector3.new(p.Size.X/2,p.Size.Y/2,-p.Size.Z/2),Vector3.new(-p.Size.X/2,p.Size.Y/2,-p.Size.Z/2),Vector3.new(p.Size.X/2,-p.Size.Y/2,-p.Size.Z/2),Vector3.new(-p.Size.X/2,-p.Size.Y/2,-p.Size.Z/2)}) do
-        local s,on=Cam:WorldToViewportPoint(p.CFrame*o)
-        if on then any=true end
-        a=math.min(a,s.X) b=math.min(b,s.Y)
-        c2=math.max(c2,s.X) d=math.max(d,s.Y)
-      end
-    end
-  end
-  if not any then return end
-  return Vector2.new(a,b),Vector2.new(c2-a,d-b)
-end
-Run.RenderStepped:Connect(function()
-  for _,plr in ipairs(Players:GetPlayers()) do
-    if plr~=LP then
-      local ch=plr.Character
-      local hum=ch and ch:FindFirstChildOfClass("Humanoid")
-      local root=ch and ch:FindFirstChild("HumanoidRootPart")
-      local e=cache[plr]
-      if not e then
-        local f=Instance.new("Frame")
-        f.BackgroundTransparency=1
-        f.BorderSizePixel=0
-        f.Visible=false
-        f.Parent=gui
-        local st=Instance.new("UIStroke")
-        st.Thickness=2
-        st.Color=Color3.fromRGB(170,120,255)
-        st.Parent=f
-        e={box=f}; cache[plr]=e
-      end
-      if ch and hum and root and hum.Health>0 and (root.Position-Cam.CFrame.Position).Magnitude<1500 then
-        local pos,size=box(ch)
-        if pos then
-          e.box.Visible=true
-          e.box.Position=UDim2.fromOffset(pos.X,pos.Y)
-          e.box.Size=UDim2.fromOffset(size.X,size.Y)
-        else
-          e.box.Visible=false
-        end
-      else
-        e.box.Visible=false
-      end
-    end
-  end
-end)`
-  },
-  {
-    name: "飞行控制 (防踢强化版)",
-    cat: "移动",
-    desc: "使用 AlignPosition 代替老旧的 BodyVelocity，防止被服务器检测到位置突变，更稳定。",
-    code: `-- 防踢飞行 (AlignPosition 物理驱动)
-local UIS=game:GetService("UserInputService")
-local Run=game:GetService("RunService")
-local LP=game:GetService("Players").LocalPlayer
-local speed=60
-local ap, ao, att
+// ⚠️ 数据库连接配置
+const supabaseUrl = 'https://sgxihfzwxeuczmvkhphb.supabase.co';
+const supabaseKey = 'sb_publishable_5arpBQnbxmAc1ayC-_Eucg_aiOJ4uNf';
+const supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
-Run.RenderStepped:Connect(function()
-  local ch=LP.Character
-  local root=ch and ch:FindFirstChild("HumanoidRootPart")
-  if not root then return end
-  
-  if not ap then
-    att = Instance.new("Attachment", root)
-    ap = Instance.new("AlignPosition", root)
-    ap.MaxForce = 1e5
-    ap.Responsiveness = 50
-    ap.Attachment0 = att
-    ap.Mode = Enum.PositionAlignmentMode.OneAttachment
-    
-    ao = Instance.new("AlignOrientation", root)
-    ao.MaxTorque = 1e5
-    ao.Responsiveness = 50
-    ao.Attachment0 = att
-    ao.Mode = Enum.OrientationAlignmentMode.OneAttachment
-  end
-  
-  local cam=workspace.CurrentCamera
-  if cam then
-    ao.CFrame = cam.CFrame
-    local m=Vector3.zero
-    if UIS:IsKeyDown(Enum.KeyCode.W) then m=m+cam.CFrame.LookVector end
-    if UIS:IsKeyDown(Enum.KeyCode.S) then m=m-cam.CFrame.LookVector end
-    if UIS:IsKeyDown(Enum.KeyCode.A) then m=m-cam.CFrame.RightVector end
-    if UIS:IsKeyDown(Enum.KeyCode.D) then m=m+cam.CFrame.RightVector end
-    if UIS:IsKeyDown(Enum.KeyCode.Space) then m=m+Vector3.new(0,1,0) end
-    if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then m=m-Vector3.new(0,1,0) end
-    
-    if m.Magnitude>0 then m=m.Unit end
-    ap.Position = root.Position + (m * speed * 0.05)
-  end
-end)`
-  },
-  {
-    name: "加速行走 (物理驱动)",
-    cat: "移动",
-    desc: "基于 BodyVelocity 的物理加速，不直接修改 WalkSpeed 属性，降低被属性检测的风险。",
-    code: `-- 物理加速
-local UIS=game:GetService("UserInputService")
-local Run=game:GetService("RunService")
-local LP=game:GetService("Players").LocalPlayer
-local bv
-Run.RenderStepped:Connect(function()
-  local ch=LP.Character
-  local root=ch and ch:FindFirstChild("HumanoidRootPart")
-  local hum=ch and ch:FindFirstChildOfClass("Humanoid")
-  if not root or not hum then return end
-  if not bv then
-    bv=Instance.new("BodyVelocity")
-    bv.MaxForce=Vector3.new(1e4,0,1e4)
-    bv.Velocity=Vector3.zero
-    bv.Parent=root
-  end
-  if hum.MoveDirection.Magnitude > 0 then
-    bv.Velocity = hum.MoveDirection * 50 
-  else
-    bv.Velocity = Vector3.zero
-  end
-end)`
-  },
-  {
-    name: "无碰撞穿墙 (循环锁死)",
-    cat: "移动",
-    desc: "每帧强制锁死角色碰撞，防止被服务器或反作弊系统强行改回，安全穿墙。",
-    code: `-- 循环防检测穿墙
-local Run=game:GetService("RunService")
-local LP=game:GetService("Players").LocalPlayer
-Run.Stepped:Connect(function()
-  local ch=LP.Character
-  if not ch then return end
-  for _,p in ipairs(ch:GetDescendants()) do
-    if p:IsA("BasePart") and p.CanCollide then
-      p.CanCollide=false
-    end
-  end
-end)`
-  },
-  {
-    name: "自瞄辅助 (平滑锁头)",
-    cat: "战斗",
-    desc: "按住鼠标右键锁定 FOV 内最近目标，平滑移动相机，带墙体检测。",
-    code: `-- 自瞄辅助（按住右键）
-local UIS=game:GetService("UserInputService")
-local Run=game:GetService("RunService")
-local Players=game:GetService("Players")
-local LP=Players.LocalPlayer
-local fov=120
-local smooth=5
-local part="Head"
-local hold=false
-UIS.InputBegan:Connect(function(i,g)
-  if not g and i.UserInputType==Enum.UserInputType.MouseButton2 then hold=true end
-end)
-UIS.InputEnded:Connect(function(i)
-  if i.UserInputType==Enum.UserInputType.MouseButton2 then hold=false end
-end)
-Run.RenderStepped:Connect(function()
-  if not hold then return end
-  local cam=workspace.CurrentCamera
-  if not cam then return end
-  local vp=cam.ViewportSize
-  local c=Vector2.new(vp.X/2,vp.Y/2)
-  local best,bs=nil,math.huge
-  for _,plr in ipairs(Players:GetPlayers()) do
-    if plr~=LP then
-      local ch=plr.Character
-      local hum=ch and ch:FindFirstChildOfClass("Humanoid")
-      if hum and hum.Health>0 then
-        local p=ch:FindFirstChild(part)
-        if p then
-          local sp,on=cam:WorldToViewportPoint(p.Position)
-          if on then
-            local d=(Vector2.new(sp.X,sp.Y)-c).Magnitude
-            if d<=fov and d<bs then
-              local params=RaycastParams.new()
-              params.FilterType=Enum.RaycastFilterType.Exclude
-              params.FilterDescendantsInstances={LP.Character}
-              local r=workspace:Raycast(cam.CFrame.Position,p.Position-cam.CFrame.Position,params)
-              if r==nil or r.Instance:IsDescendantOf(ch) then
-                bs=d
-                best=p
-              end
-            end
-          end
-        end
-      end
-    end
-  end
-  if best then
-    local cur=cam.CFrame.LookVector
-    local want=(best.Position-cam.CFrame.Position).Unit
-    local a=1/math.max(1,smooth)
-    cam.CFrame=CFrame.lookAt(cam.CFrame.Position,cam.CFrame.Position+cur:Lerp(want,a).Unit)
-  end
-end)`
-  }
-];
+let currentUser = null;
 
-const cats = ["全部", ...new Set(SCRIPTS.map(s => s.cat))];
-let activeCat = "全部";
-let keyword = "";
+// 初始化检查登录状态
+async function init() {
+  const { data: { session } } = await supabase.auth.getSession();
+  updateUserUI(session?.user);
+  loadScripts();
 
-const catsEl = document.getElementById("cats");
-const gridEl = document.getElementById("grid");
-const searchEl = document.getElementById("search");
-const toastEl = document.getElementById("toast");
-
-// 处理 QQ 跳转和复制兜底
-document.getElementById("qq-link").addEventListener("click", function(e) {
-  const ua = navigator.userAgent.toLowerCase();
-  const isMobile = /iphone|ipad|ipod|android|mobile/.test(ua);
-  
-  if (!isMobile) {
-    // 如果是电脑端，拦截跳转，改为复制群号
-    e.preventDefault();
-    navigator.clipboard.writeText("1131692367").then(() => {
-      toast("群号已复制，请打开手机QQ搜索加入");
-    }).catch(() => {
-      toast("请手动搜索 QQ 群号：1131692367");
-    });
-  }
-});
-
-function renderCats(){
-  catsEl.innerHTML = "";
-  cats.forEach(c => {
-    const el = document.createElement("div");
-    el.className = "cat" + (c === activeCat ? " active" : "");
-    el.textContent = c;
-    el.onclick = () => { activeCat = c; renderCats(); renderGrid(); };
-    catsEl.appendChild(el);
+  supabase.auth.onAuthStateChange((_event, session) => {
+    updateUserUI(session?.user);
   });
 }
 
-function renderGrid(){
-  const list = SCRIPTS.filter(s => {
-    const matchCat = activeCat === "全部" || s.cat === activeCat;
-    const kw = keyword.trim().toLowerCase();
-    const matchKw = !kw || s.name.toLowerCase().includes(kw) || s.desc.toLowerCase().includes(kw);
-    return matchCat && matchKw;
-  });
+// 更新用户 UI
+function updateUserUI(user) {
+  currentUser = user;
+  const navDiv = document.getElementById('nav-user');
+  if (user) {
+    navDiv.innerHTML = `
+      <span style="font-size:12px; margin-right:10px; color:var(--muted);">${user.email.split('@')[0]}</span>
+      <button class="nav-btn outline" onclick="handleLogout()">退出</button>
+    `;
+  } else {
+    navDiv.innerHTML = `<button class="nav-btn" onclick="openModal('loginModal')">登录/注册</button>`;
+  }
+}
 
-  gridEl.innerHTML = "";
-  if (list.length === 0){
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = "没有找到匹配的脚本";
-    gridEl.appendChild(empty);
+// 加载脚本列表
+async function loadScripts() {
+  const list = document.getElementById('scriptsList');
+  const { data, error } = await supabase.from('scripts').select('*').order('created_at', { ascending: false });
+  
+  if (error) {
+    list.innerHTML = `<div style="color:#ff5f5f; text-align:center; grid-column:1/-1;">加载失败: ${error.message}</div>`;
     return;
   }
 
-  list.forEach(s => {
-    const card = document.createElement("div");
-    card.className = "card";
+  list.innerHTML = '';
+  if(data.length === 0) {
+    list.innerHTML = `<div style="color:var(--muted); text-align:center; grid-column:1/-1; padding:40px;">还没有人发布脚本，快来当第一个吧！</div>`;
+    return;
+  }
+
+  data.forEach(s => {
+    const isOwner = currentUser && currentUser.id === s.user_id;
+    const card = document.createElement('div');
+    card.className = 'card';
     card.innerHTML = `
-      <div class="card-head">
-        <div class="card-title">${escapeHtml(s.name)}</div>
-        <span class="tag">${escapeHtml(s.cat)}</span>
-      </div>
-      <div class="card-desc">${escapeHtml(s.desc)}</div>
+      <div class="card-title">${escapeHtml(s.title)}</div>
+      <div class="card-desc">${escapeHtml(s.description || '暂无描述')}</div>
       <div class="card-foot">
-        <button class="btn" data-act="view">查看代码</button>
-        <button class="btn primary" data-act="copy">复制脚本</button>
+        <button class="btn primary" onclick="copyScript('${s.id}', '${s.passcode || ''}')">获取脚本</button>
+        ${isOwner ? `<button class="btn danger" onclick="deleteScript('${s.id}')">删除</button>` : ''}
       </div>
     `;
-    card.querySelector('[data-act="view"]').onclick = () => showCode(s);
-    card.querySelector('[data-act="copy"]').onclick = (e) => copyCode(s.code, e.target);
-    gridEl.appendChild(card);
+    list.appendChild(card);
   });
 }
 
-function showCode(s){
-  const w = window.open("", "_blank");
-  if (!w){ toast("浏览器拦截了弹窗，请允许后重试"); return; }
-  w.document.write(`<pre style="white-space:pre-wrap;word-break:break-all;font-family:monospace;font-size:13px;padding:20px;background:#0d0d12;color:#e8e6f0;margin:0;min-height:100vh;">${escapeHtml(s.code)}</pre>`);
-  w.document.title = s.name;
-  w.document.close();
+// 登录/注册逻辑 (自动判断)
+async function handleAuth() {
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+  if(!email || !password) return alert('请输入邮箱和密码');
+  if(password.length < 6) return alert('密码至少需要6位');
+
+  const btn = document.querySelector('#loginModal .btn');
+  btn.textContent = '处理中...';
+
+  let { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error && error.message.includes('Invalid login')) {
+    // 如果登录失败，尝试注册
+    let { error: signUpError } = await supabase.auth.signUp({ email, password });
+    if(signUpError) {
+       alert(signUpError.message);
+    } else {
+       alert('注册成功并已自动登录！');
+    }
+  } else if (error) {
+    alert(error.message);
+  }
+  
+  btn.textContent = '确认登录';
+  closeModal('loginModal');
 }
 
-function copyCode(code, btn){
-  const done = () => {
-    btn.textContent = "已复制";
-    btn.classList.add("copied");
-    toast("脚本已复制到剪贴板");
-    setTimeout(() => {
-      btn.textContent = "复制脚本";
-      btn.classList.remove("copied");
-    }, 1800);
-  };
-  if (navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(code).then(done).catch(fallback);
-  } else {
-    fallback();
+// 退出登录
+async function handleLogout() {
+  await supabase.auth.signOut();
+  loadScripts(); // 刷新列表以去掉删除按钮
+}
+
+// 检查登录并打开上传框
+function checkLoginBeforeUpload() {
+  if (!currentUser) return alert('请先点击右上角进行登录/注册！');
+  openModal('uploadModal');
+}
+
+// 上传脚本
+async function uploadScript() {
+  const title = document.getElementById('scriptTitle').value.trim();
+  const desc = document.getElementById('scriptDesc').value.trim();
+  const code = document.getElementById('scriptCode').value.trim();
+  const pass = document.getElementById('scriptPass').value.trim();
+  
+  if(!title || !code) return alert('脚本名称和代码不能为空');
+
+  const btn = document.querySelector('#uploadModal .btn');
+  btn.textContent = '上传中...';
+
+  const { error } = await supabase.from('scripts').insert({
+    title: title,
+    description: desc,
+    code: code,
+    passcode: pass || null,
+    user_id: currentUser.id
+  });
+
+  btn.textContent = '确认上传';
+
+  if (error) return alert('上传失败: ' + error.message);
+  
+  alert('发布成功！');
+  closeModal('uploadModal');
+  document.getElementById('scriptTitle').value = '';
+  document.getElementById('scriptDesc').value = '';
+  document.getElementById('scriptCode').value = '';
+  document.getElementById('scriptPass').value = '';
+  
+  loadScripts();
+}
+
+// 删除脚本
+async function deleteScript(id) {
+  if (!confirm('确定要永久删除这个脚本吗？')) return;
+  const { error } = await supabase.from('scripts').delete().eq('id', id);
+  if (error) return alert('删除失败: ' + error.message);
+  loadScripts();
+}
+
+// 获取脚本（带卡密验证）
+async function copyScript(id, passcode) {
+  if (passcode) {
+    const input = prompt('此脚本设置了卡密，请输入卡密：');
+    if (input !== passcode) return alert('卡密错误！');
   }
-  function fallback(){
+
+  // 有卡密且验证通过，去数据库拿代码
+  const { data, error } = await supabase.from('scripts').select('code').eq('id', id).single();
+  if (error) return alert('获取失败');
+  
+  navigator.clipboard.writeText(data.code).then(() => {
+    alert('脚本已成功复制到剪贴板！快去执行器里粘贴吧。');
+  }).catch(() => {
+    // 兼容旧手机浏览器
     const ta = document.createElement("textarea");
-    ta.value = code;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); done(); }
-    catch(e){ toast("复制失败，请手动查看代码复制"); }
+    ta.value = data.code;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy");
     document.body.removeChild(ta);
-  }
+    alert('脚本已复制到剪贴板！');
+  });
 }
 
-let toastTimer = null;
-function toast(msg){
-  toastEl.textContent = msg;
-  toastEl.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
-}
-
+// UI 工具
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 function escapeHtml(str){
-  return str.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 
-searchEl.addEventListener("input", e => {
-  keyword = e.target.value;
-  renderGrid();
-});
-
-renderCats();
-renderGrid();
+init();
 </script>
 </body>
 </html>
